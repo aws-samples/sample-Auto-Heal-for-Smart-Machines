@@ -3384,6 +3384,6 @@ All resources are tagged with:
 
 ## Authors
 
-- Wael Dimassi ([@dimwael](https://github.com/dimwael))
+- Wael ([@dimwael](https://github.com/dimwael))
 - Genta Watanabe ([@watag26](https://github.com/watag26))
 - Mohan Udyavar ([@udyavar](https://github.com/udyavar))
