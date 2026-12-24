@@ -3381,3 +3381,9 @@ All resources are tagged with:
 - `project: auto-heal`
 - `developer: <deployer's OS username>`
 - `auto-delete: no`
+
+## Authors
+
+- Wael Dimassi ([@dimwael](https://github.com/dimwael))
+- Genta Watanabe ([@watag26](https://github.com/watag26))
+- Mohan Udyavar ([@udyavar](https://github.com/udyavar))
