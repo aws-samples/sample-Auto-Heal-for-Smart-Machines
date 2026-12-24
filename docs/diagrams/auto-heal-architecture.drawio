@@ -1,0 +1,295 @@
+<mxfile host="app.diagrams.net" modified="2026-08-04">
+  <diagram id="arch" name="Architecture">
+    <mxGraphModel dx="2400" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============ OPERATOR BROWSER ============ -->
+        <mxCell id="browser_box" value="Operator (Browser)" style="rounded=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="580" y="30" width="760" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="webviewer" value="Web Viewer&#xa;• Cognito Login&#xa;• Live Video (/frame polling)&#xa;• Chat Panel (WebSocket)&#xa;• Detect / Move / Grasp" style="rounded=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="620" y="60" width="200" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============ AWS CLOUD VPC ============ -->
+        <mxCell id="vpc_box" value="VPC (10.0.0.0/16) — us-east-2" style="rounded=1;whiteSpace=wrap;fillColor=none;strokeColor=#FF8000;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=8;arcSize=4;dashed=1;dashPattern=8 4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="1840" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="public_subnet" value="Public Subnet (10.0.0.0/24)" style="rounded=1;whiteSpace=wrap;fillColor=none;strokeColor=#248f24;fontSize=10;fontStyle=1;verticalAlign=top;spacingTop=5;arcSize=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="60" y="435" width="900" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="private_subnet" value="Private Subnets (AgentCore VPC Mode)" style="rounded=1;whiteSpace=wrap;fillColor=none;strokeColor=#663399;fontSize=10;fontStyle=1;verticalAlign=top;spacingTop=5;arcSize=4;dashed=1;dashPattern=5 3;" vertex="1" parent="1">
+          <mxGeometry x="990" y="435" width="420" height="330" as="geometry" />
+        </mxCell>
+
+        <!-- ============ AWS SERVICES ROW (outside VPC) ============ -->
+        <!-- CloudFront -->
+        <mxCell id="cloudfront" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="700" y="190" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cf_name" value="CloudFront" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="685" y="232" width="70" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="cf_detail" value="/* → S3 static site&#xa;/frame* → ALB&#xa;/gradio* → ALB" style="text;fontSize=9;align=left;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="755" y="190" width="110" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Cognito -->
+        <mxCell id="cognito" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cognito;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="920" y="190" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cog_name" value="Cognito&#xa;(User Pool)" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="898" y="232" width="85" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- API Gateway WebSocket -->
+        <mxCell id="apigw" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="190" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="apigw_name" value="API Gateway&#xa;WebSocket" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="232" width="90" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- ALB -->
+        <mxCell id="alb" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elb;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="530" y="300" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="alb_name" value="ALB&#xa;(X-Origin-Verify)" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="502" y="342" width="96" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Lambda -->
+        <mxCell id="lambda_ws" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda_function;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="300" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lambda_name" value="Lambda&#xa;(WS Handler)" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="342" width="90" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- DynamoDB -->
+        <mxCell id="dynamodb" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="300" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ddb_name" value="DynamoDB&#xa;(Connections)" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1255" y="342" width="90" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- IoT Core -->
+        <mxCell id="iotcore" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.iot_core;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="820" y="300" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="iot_name" value="IoT Core MQTT&#xa;auto-heal/*" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="795" y="342" width="90" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- S3 -->
+        <mxCell id="s3" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="700" y="300" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_name" value="S3&#xa;(IoT data + Viewer)" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="672" y="342" width="96" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- KVS Signaling -->
+        <mxCell id="kvs" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.kinesis_video_streams;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="350" y="300" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="kvs_name" value="KVS Signaling&#xa;Channel" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="325" y="342" width="90" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- SSM Parameter Store -->
+        <mxCell id="ssm" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.systems_manager;labelBackgroundColor=none;sketch=0;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="300" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ssm_name" value="SSM Parameter Store" style="text;fontSize=10;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1465" y="342" width="110" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="ssm_detail" value="/auto-heal/coturn/public-ip&#xa;/auto-heal/cosmos3/public-ip" style="text;fontSize=8;align=left;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="1460" y="358" width="160" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- ============ INSIDE VPC - PUBLIC SUBNET ============ -->
+        <!-- Cosmos 3 Instance -->
+        <mxCell id="cosmos3_box" value="Cosmos 3 (g6e.4xlarge) — EIP: 3.140.231.219 — Private: 10.0.0.91" style="rounded=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=8;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="250" y="470" width="550" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="vllm" value="vLLM Cosmos 3 Nano&#xa;(Object Detection)&#xa;:8000" style="rounded=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="280" y="505" width="140" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="viewer_svc" value="WebRTC Viewer&#xa;+ Frame Server&#xa;:8001" style="rounded=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="440" y="505" width="120" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="moveit_svc" value="MoveIt2&#xa;+ IoT Bridge&#xa;(Plan Service)" style="rounded=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="280" y="565" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dcv_svc" value="NICE DCV&#xa;:8443" style="rounded=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="440" y="565" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cosmos3_vllm_svc" value="cosmos3-vllm.service&#xa;(systemd, auto-start)" style="text;fontSize=8;fontStyle=2;align=center;" vertex="1" parent="1">
+          <mxGeometry x="575" y="505" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="cosmos3_viewer_svc" value="webrtc-viewer.service&#xa;(systemd, watchdog)" style="text;fontSize=8;fontStyle=2;align=center;" vertex="1" parent="1">
+          <mxGeometry x="575" y="540" width="120" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Coturn Instance -->
+        <mxCell id="coturn_box" value="coturn (t3.micro)&#xa;EIP: 3.134.37.206&#xa;TURN Relay :3478&#xa;(lt-cred-mech auth)" style="rounded=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="510" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============ INSIDE VPC - PRIVATE SUBNET ============ -->
+        <!-- AgentCore -->
+        <mxCell id="agentcore" value="Amazon Bedrock&#xa;AgentCore Runtime" style="rounded=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="470" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="agent_inner" value="Orchestrator Agent (Strands SDK)&#xa;Model: Claude Sonnet 4.6&#xa;Loop: Plan 🧠 → Act ⚡ → Reflect 🔍" style="rounded=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#999999;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="505" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="agent_tools" value="Tools:&#xa;detect_objects | move_to_object&#xa;grasp_object | drive | arm_control" style="text;fontSize=8;fontStyle=2;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="560" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- ============ ORIN NANO (ROBOT EDGE) ============ -->
+        <mxCell id="orin_box" value="Orin Nano (Robot Edge) — Jetson, ROS 2 Humble" style="rounded=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=8;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="80" y="850" width="700" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="camera" value="Orbbec Camera&#xa;(RGB + Depth)" style="rounded=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="110" y="890" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="arm" value="6-DOF Arm&#xa;+ Gripper" style="rounded=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="110" y="945" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="wheels" value="Mecanum&#xa;Wheels" style="rounded=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="240" y="945" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="webrtc_master" value="gst_webrtc_master.py&#xa;• WebRTC MASTER (VP8 stream)&#xa;• MQTT subscriber (move/grasp/drive/arm)&#xa;• Detection overlay on frames" style="rounded=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="885" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="greengrass" value="Greengrass Lite&#xa;ROS↔MQTT Bridge&#xa;(paho-mqtt + IoT certs)" style="rounded=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="600" y="885" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ros2_label" value="ROS 2 Topics: /battery, /imu, /odom, /camera, /arm6_joints" style="text;fontSize=8;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="360" y="960" width="320" height="15" as="geometry" />
+        </mxCell>
+
+        <!-- ============ CONNECTIONS ============ -->
+        <!-- Browser → CloudFront (HTTPS) -->
+        <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;fontSize=8;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="webviewer" target="cloudfront" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Browser → Cognito (auth) -->
+        <mxCell id="e_cog" value="Auth Token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;fontSize=8;dashed=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" source="webviewer" target="cognito" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Browser → API GW (WebSocket) -->
+        <mxCell id="e_ws" value="WebSocket (wss://)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;fontSize=8;exitX=1;exitY=0.8;entryX=0.5;entryY=0;" edge="1" source="browser_box" target="apigw" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Cognito → API GW (validates token) -->
+        <mxCell id="e_cog_apigw" value="validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;fontSize=8;dashed=1;" edge="1" source="cognito" target="apigw" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- CloudFront → ALB (/frame, /gradio) -->
+        <mxCell id="e_cf_alb" value="/frame, /gradio" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;fontSize=8;" edge="1" source="cloudfront" target="alb" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- CloudFront → S3 (static) -->
+        <mxCell id="e_cf_s3" value="/* static" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#666666;fontSize=8;dashed=1;" edge="1" source="cloudfront" target="s3" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ALB → Cosmos3 Frame Server (:8001) -->
+        <mxCell id="e_alb_frame" value=":8001" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;fontSize=8;strokeWidth=2;" edge="1" source="alb" target="viewer_svc" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- API GW → Lambda -->
+        <mxCell id="e_apigw_lambda" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;fontSize=8;" edge="1" source="apigw" target="lambda_ws" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Lambda → DynamoDB -->
+        <mxCell id="e_lambda_ddb" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#666666;fontSize=8;" edge="1" source="lambda_ws" target="dynamodb" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Lambda → AgentCore (InvokeAgent) -->
+        <mxCell id="e_lambda_agent" value="InvokeAgent&#xa;Runtime" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;fontSize=8;strokeWidth=2;" edge="1" source="lambda_ws" target="agentcore" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- AgentCore → IoT Core (MQTT Publish) -->
+        <mxCell id="e_agent_iot" value="MQTT Publish&#xa;(move/grasp/drive/arm)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;fontSize=8;strokeWidth=2;" edge="1" source="agentcore" target="iotcore" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- AgentCore → vLLM (VPC private) -->
+        <mxCell id="e_agent_vllm" value="VPC :8000&#xa;(detect_objects)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;fontSize=8;dashed=1;" edge="1" source="agentcore" target="vllm" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- IoT Core → S3 (IoT Rule) -->
+        <mxCell id="e_iot_s3" value="IoT Rule" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#666666;fontSize=8;" edge="1" source="iotcore" target="s3" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- IoT Core → Greengrass (robot MQTT) -->
+        <mxCell id="e_iot_gg" value="MQTT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;fontSize=8;strokeWidth=2;" edge="1" source="iotcore" target="greengrass" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- IoT Core → MoveIt (plan_request/result) -->
+        <mxCell id="e_iot_moveit" value="plan_request&#xa;/plan_result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;fontSize=8;dashed=1;" edge="1" source="iotcore" target="moveit_svc" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- WebRTC: Master → KVS Signaling -->
+        <mxCell id="e_master_kvs" value="Signaling&#xa;(MASTER)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0066CC;fontSize=8;strokeWidth=2;" edge="1" source="webrtc_master" target="kvs" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- WebRTC: Viewer → KVS Signaling -->
+        <mxCell id="e_viewer_kvs" value="Signaling&#xa;(VIEWER)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0066CC;fontSize=8;strokeWidth=2;" edge="1" source="viewer_svc" target="kvs" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- WebRTC: Master → coturn (VP8 via TURN) -->
+        <mxCell id="e_master_coturn" value="VP8 via TURN" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF8C00;fontSize=8;strokeWidth=2;" edge="1" source="webrtc_master" target="coturn_box" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- WebRTC: coturn → Viewer (VP8 relay) -->
+        <mxCell id="e_coturn_viewer" value="VP8 relay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#FF8C00;fontSize=8;strokeWidth=2;" edge="1" source="coturn_box" target="viewer_svc" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- SSM: coturn writes IP -->
+        <mxCell id="e_coturn_ssm" value="write IP&#xa;(on boot)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#999999;fontSize=7;dashed=1;" edge="1" source="coturn_box" target="ssm" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- SSM: Robot reads coturn IP -->
+        <mxCell id="e_robot_ssm" value="read coturn IP&#xa;(on start)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#999999;fontSize=7;dashed=1;" edge="1" source="webrtc_master" target="ssm" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============ TITLE & LEGEND ============ -->
+        <mxCell id="title" value="auto-heal: End-to-End Robot Teleoperation Architecture" style="text;fontSize=16;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1060" width="450" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_box" value="" style="rounded=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#CCCCCC;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="850" width="340" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_title" value="Legend" style="text;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="855" width="50" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" value="━━  WebRTC media (VP8)" style="text;fontSize=9;fontColor=#FF8C00;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="880" width="160" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" value="━━  WebRTC signaling (KVS)" style="text;fontSize=9;fontColor=#0066CC;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="898" width="170" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3" value="━━  MQTT commands (IoT Core)" style="text;fontSize=9;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="916" width="180" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="leg4" value="━━  Agentic flow (WebSocket → Agent)" style="text;fontSize=9;fontColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="934" width="200" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="leg5" value="- - -  Config / data path" style="text;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="952" width="130" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="leg6" value="Orange dashed border = VPC boundary" style="text;fontSize=9;fontColor=#FF8000;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="970" width="200" height="15" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

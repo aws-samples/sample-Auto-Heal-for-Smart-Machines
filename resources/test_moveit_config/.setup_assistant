@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: M3Pro
+    relative_path: urdf/M3Pro.urdf
+  srdf:
+    relative_path: config/M3Pro.srdf
+  package_settings:
+    author_name: AutoHeal
+    author_email: mohandau@amazon.com
+    generated_timestamp: 1786587456

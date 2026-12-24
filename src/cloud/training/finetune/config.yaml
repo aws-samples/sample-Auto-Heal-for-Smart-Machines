@@ -1,0 +1,65 @@
+# Phase 2 — Cosmos 3 Nano LoRA fine-tune config (SKELETON)
+#
+# Recipe: NVIDIA-TAO post_train_cosmos3_lora (see docs/cosmos3-finetune-toolchain.md).
+# This is a CONFIG SKELETON. The actual TAO/vLLM hyperparameters (exact LoRA target
+# modules, chat template) must be pinned from the TAO Cosmos 3 recipe before a real run;
+# fields marked TODO_CONFIRM are placeholders to be verified against the recipe.
+#
+# The training entry (train.py) REFUSES to run unless the dataset manifest reports
+# gate_passed: true — so this cannot fine-tune on non-ready data.
+
+base_model: nvidia/Cosmos3-Nano          # the served checkpoint we are adapting
+# Hugging Face commit of base_model. The model loads with trust_remote_code, so its code is
+# pinned too. Keep in step with AH_BASE_MODEL_REVISION in eval_harness.py.
+base_model_revision: 2cb71cf6eccc2a8146b1fe1de958835cdb6266d1
+method: lora                              # parameter-efficient; base frozen; adapter swappable
+
+# LoRA hyperparameters. Defaults pinned from the NVIDIA "Post-Train Cosmos 3 in One Day"
+# tutorial's single-LoRA-run reference config (rank 16, alpha 256, q_proj/v_proj targets).
+# The AutoML sweep in that tutorial later found rank 64 / alpha 2048 stronger — treat
+# these as a validated starting point, not a global optimum.
+lora:
+  r: 16                                   # LoRA rank (tutorial single-run value)
+  alpha: 256                              # LoRA alpha (tutorial single-run value)
+  dropout: 0.05
+  target_modules:                         # attention projections (Cosmos 3 / Qwen-style)
+    - q_proj
+    - v_proj
+
+train:
+  objective: sft                          # SFT LoRA first; DPO is a follow-up phase
+  epochs: 1                               # tutorial single-run used 1 epoch
+  learning_rate: 1.0e-5                    # tutorial single-run value
+  batch_size: 4                            # per-device; tune to GPU memory (tutorial used 8 on A100 80GB)
+  grad_accum_steps: 2                      # effective batch 8 on a single L40S 48GB
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  seed: 42
+  max_seq_len: 4096                        # matches served vLLM max_model_len
+  bf16: true                               # L40S supports bfloat16
+  gradient_checkpointing: true             # fit the 16B base on one 48GB GPU
+  # Training pairs MUST be in the model's native chat/JSON format (caption_json) so
+  # training stays aligned with inference — the dataset builder emits exactly this.
+  prompt_format: messages_json
+
+data:
+  # Produced by build_dataset.py; only consumed if manifest.gate_passed is true.
+  # Empty = $TRAINING_BUCKET, else auto-heal-training-<account>-<region> (the bucket
+  # TrainingStack creates). Never a bare global name.
+  bucket: ""
+  version: v1
+  planner_sft: datasets/v1/planner_sft/train.jsonl
+  planner_sft_val: datasets/v1/planner_sft/val.jsonl
+
+output:
+  checkpoint_prefix: checkpoints/cosmos3-nano   # adapter written here, versioned per run
+
+# Compute (candidate; the g6e.4xlarge / L40S already in the stack is a starting point)
+compute:
+  instance_type: ml.g6e.4xlarge          # TODO_CONFIRM sizing for the LoRA job
+  use_spot: true
+
+# Eval gate (offline) — a candidate must pass ALL golden cases and not regress vs prod
+eval:
+  golden_gate_required: true
+  baseline: prod                          # compare candidate vs current served model

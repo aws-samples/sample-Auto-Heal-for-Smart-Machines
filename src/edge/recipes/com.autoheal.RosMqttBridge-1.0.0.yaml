@@ -1,0 +1,20 @@
+---
+RecipeFormatVersion: "2020-01-25"
+ComponentName: com.autoheal.RosMqttBridge
+ComponentVersion: "1.0.0"
+ComponentType: "aws.greengrass.generic"
+ComponentDescription: Bridges ROS 2 topics to AWS IoT Core MQTT
+ComponentPublisher: auto-heal
+Manifests:
+  - Platform:
+      os: linux
+      runtime: "*"
+    Lifecycle:
+      install:
+        RequiresPrivilege: true
+        Script: "pip3 install paho-mqtt==2.2.0 pyyaml==6.0.4"
+      run:
+        RequiresPrivilege: true
+        Script: |
+          while [ $(date +%Y) -lt 2025 ]; do echo "Waiting for clock sync..."; sleep 2; done
+          sudo -u jetson bash -c 'export ROS_DOMAIN_ID=30 && . /opt/ros/humble/setup.bash && . /home/jetson/yahboomcar_ws/install/setup.bash && python3 {artifacts:path}/ros_mqtt_bridge.py'

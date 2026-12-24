@@ -1,0 +1,23 @@
+---
+RecipeFormatVersion: "2020-01-25"
+ComponentName: com.autoheal.KvsStreamer
+ComponentVersion: "1.0.0"
+ComponentType: "aws.greengrass.generic"
+ComponentDescription: Streams robot camera to Kinesis Video Streams
+ComponentPublisher: auto-heal
+Manifests:
+  - Platform:
+      os: linux
+      runtime: "*"
+    Lifecycle:
+      install:
+        RequiresPrivilege: true
+        Script: "apt-get install -y python3-gi gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gir1.2-gst-plugins-base-1.0"
+      run:
+        RequiresPrivilege: true
+        # Region, stream name, IoT endpoint/certs/thing-name are resolved by
+        # ros_to_kvs.py from the active auto-heal backend
+        # (/etc/auto-heal/active/backend.env + /etc/greengrass/config.yaml).
+        # Switching backends is a symlink flip (switch-backend.sh) + restart —
+        # this recipe never needs to be edited for that.
+        Script: "sudo -u jetson bash -c 'export ROS_DOMAIN_ID=30 && . /opt/ros/humble/setup.bash && python3 {artifacts:path}/ros_to_kvs.py'"

@@ -1,0 +1,18 @@
+# Cosmos 3 Nano LoRA fine-tune (open-source path: transformers + peft + trl).
+# Installed at job start in the SageMaker PyTorch 2.6.0 training DLC (pipeline_def.py).
+#
+# Exact pins, tested together against torch 2.6.0. transformers 5.25.1 includes the
+# cosmos3_omni architecture (Cosmos3OmniForConditionalGeneration); do not install
+# transformers from the git main branch. Update the pins together after checking for
+# advisories.
+#
+# torch is intentionally NOT listed here: the training container's CUDA build is used.
+
+transformers==5.25.1
+peft==0.22.0
+trl==1.19.0
+datasets==5.2.0
+accelerate==1.16.0
+pyyaml==6.0.4
+boto3==1.44.18
+sentencepiece==0.2.3

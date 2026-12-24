@@ -1,0 +1,8 @@
+{
+  "scale_x": 1.0,
+  "scale_y": 0.947,
+  "scale_yaw": 1.0,
+  "yaw_source": "odom",
+  "heading_hold": true,
+  "_calibrated": "2026-11-02 supervised: fwd 150 tape 150/odom 151.6/depth 151.6; back 200 odom 197.2/depth 193; strafe L/R 150 odom 148.9/146.8 tape 140/140; turn L/R 90 odom 89.9/89.2 visual 90; IMU gyro bias 2-13 deg per move -> odom heading"
+}

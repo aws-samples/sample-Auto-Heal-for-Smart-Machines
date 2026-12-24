@@ -1,0 +1,18 @@
+aws:
+  region: us-east-2
+  account: "<ACCOUNT_ID>"
+  execution_role: arn:aws:iam::<ACCOUNT_ID>:role/auto-heal-agentcore-execution
+  ecr_repository: <ACCOUNT_ID>.dkr.ecr.us-east-2.amazonaws.com/auto-heal-agent
+agents:
+  AutoHealAgent:
+    name: AutoHealAgent
+    entrypoint: app.py
+    container_runtime: finch
+    aws:
+      region: us-east-2
+      account: "<ACCOUNT_ID>"
+      execution_role: arn:aws:iam::<ACCOUNT_ID>:role/auto-heal-agentcore-execution
+      ecr_repository: <ACCOUNT_ID>.dkr.ecr.us-east-2.amazonaws.com/auto-heal-agent
+      protocol_configuration:
+        protocol: HTTP
+default_agent: AutoHealAgent

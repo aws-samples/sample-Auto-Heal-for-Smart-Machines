@@ -1,0 +1,18 @@
+[Unit]
+Description=MoveIt2 Plan Service — Cloud IK for Robot Arm
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/moveit_ws
+# Source ROS 2 and workspace, then run the service
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash && source /home/ubuntu/moveit_ws/install/setup.bash && python3 /home/ubuntu/moveit_ws/moveit_plan_service.py'
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+Environment=ROS_DOMAIN_ID=0
+
+[Install]
+WantedBy=multi-user.target

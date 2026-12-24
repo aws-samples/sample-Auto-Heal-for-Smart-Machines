@@ -1,0 +1,21 @@
+[Unit]
+Description=Auto-Heal WebRTC master (camera stream + MQTT command bridge)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jetson
+Group=jetson
+# Camera, serial (arm/base), audio (espeak) access
+SupplementaryGroups=video dialout audio
+WorkingDirectory=/home/jetson/webrtc
+# Sources ROS 2 + the Yahboom workspace, then execs gst_webrtc_master.py
+ExecStart=/home/jetson/webrtc/start_webrtc_master.sh
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/auto-heal/gst_webrtc_master.log
+StandardError=append:/var/log/auto-heal/gst_webrtc_master.log
+
+[Install]
+WantedBy=multi-user.target

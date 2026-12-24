@@ -1,0 +1,11 @@
+# dependencies
+node_modules/
+# build output
+dist/
+# local env (contains only public client ids, but keep out of git per repo convention)
+.env
+.env.local
+# vite
+.vite/
+*.tsbuildinfo
+.DS_Store

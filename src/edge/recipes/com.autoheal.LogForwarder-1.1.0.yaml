@@ -1,0 +1,20 @@
+---
+RecipeFormatVersion: "2020-01-25"
+ComponentName: com.autoheal.LogForwarder
+ComponentVersion: "1.1.0"
+ComponentType: "aws.greengrass.generic"
+ComponentDescription: Forwards gst_webrtc_master.py logs to the active backend's IoT Core (auto-heal/logs/webrtc) for CloudWatch ingestion
+ComponentPublisher: auto-heal
+Manifests:
+  - Platform:
+      os: linux
+      runtime: "*"
+    Lifecycle:
+      install:
+        RequiresPrivilege: true
+        Script: "python3 -c 'import paho.mqtt.client' || pip3 install paho-mqtt==2.2.0"
+      run:
+        RequiresPrivilege: true
+        Script: |
+          while [ $(date +%Y) -lt 2025 ]; do echo "Waiting for clock sync..."; sleep 2; done
+          python3 {artifacts:path}/log_forwarder.py

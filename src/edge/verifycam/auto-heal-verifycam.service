@@ -1,0 +1,20 @@
+[Unit]
+Description=Auto-Heal Verification Camera (side webcam -> KVS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jetson
+Group=jetson
+ExecStart=/home/jetson/verifycam/verifycam_stream.sh
+Restart=always
+RestartSec=5
+# Bound CPU so the encoder can never starve the control loop / make the robot unresponsive
+CPUQuota=120%
+Nice=5
+StandardOutput=append:/var/log/auto-heal/verifycam.log
+StandardError=append:/var/log/auto-heal/verifycam.log
+
+[Install]
+WantedBy=multi-user.target

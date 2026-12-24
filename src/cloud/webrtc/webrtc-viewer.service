@@ -1,0 +1,16 @@
+[Unit]
+Description=WebRTC Viewer + Frame Server for Cosmos 3
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/webrtc
+ExecStart=/home/ubuntu/webrtc/.venv/bin/python3 /home/ubuntu/webrtc/webrtc_viewer_server.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

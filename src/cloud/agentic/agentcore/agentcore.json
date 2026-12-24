@@ -1,0 +1,22 @@
+{
+  "name": "AutoHealAgent",
+  "version": "1.0.0",
+  "agents": [
+    {
+      "name": "Orchestrator",
+      "language": "Python",
+      "framework": "Strands",
+      "entrypoint": "agents/main.py",
+      "modelProvider": "Bedrock",
+      "protocol": "HTTP"
+    },
+    {
+      "name": "RobotMCPServer",
+      "language": "Python",
+      "framework": "Custom",
+      "entrypoint": "mcp_server/run.py",
+      "protocol": "MCP"
+    }
+  ],
+  "build": "CodeZip"
+}

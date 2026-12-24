@@ -1,0 +1,14 @@
+[project]
+name = "auto-heal-mcp-server"
+version = "0.1.0"
+description = "IoT Core MQTT MCP Server for AI agent robot control"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==1.30.0",
+    "boto3==1.44.18",
+    "Pillow==13.0.0",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"

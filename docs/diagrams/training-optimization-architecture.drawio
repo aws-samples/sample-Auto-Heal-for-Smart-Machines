@@ -1,0 +1,268 @@
+<mxfile host="app.diagrams.net" modified="2026-08-25T00:00:00.000Z" agent="draw.io" version="24.0.0">
+  <diagram name="Training and Optimization" id="training-opt-arch">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Auto-Heal Training &amp; Optimization — Closed-Loop Learning from Real-World Runs" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="400" y="20" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="The label comes from a third party that observes the physical result (side camera + operator), never the robot's self-report." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=2;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="400" y="58" width="900" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ============ ROW 0: EPISODE PRODUCTION ============ -->
+        <mxCell id="row0-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F3F4;strokeColor=#232F3E;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1620" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="row0-label" value="Physical run — the robot acts on an operator task" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="52" y="106" width="400" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="operator" value="Operator Task" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="80" y="160" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="agent" value="Agent&lt;br&gt;(plan + execute)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F4FD;strokeColor=#147EBA;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="300" y="160" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="robot-acts" value="Robot Acts&lt;br&gt;(Orin Nano)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="530" y="160" width="150" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e0-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#232F3E;" edge="1" source="operator" target="agent" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e0-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#232F3E;" edge="1" source="agent" target="robot-acts" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Verification camera cluster (robot-side) -->
+        <mxCell id="verifycam" value="Side-View Webcam&lt;br&gt;auto-heal-verifycam.service&lt;br&gt;(physical truth)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#666666;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="760" y="150" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="robotlog" value="Robot on-board log&lt;br&gt;gst_webrtc_master&lt;br&gt;(the mechanism)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#666666;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="760" y="210" width="170" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ============ AWS CLOUD BOX ============ -->
+        <mxCell id="aws-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBFBFB;strokeColor=#232F3E;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="1620" height="700" as="geometry" />
+        </mxCell>
+        <mxCell id="aws-label" value="AWS Cloud (us-east-2)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="52" y="306" width="300" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- (1) Episode log -> S3 episodes -->
+        <mxCell id="s3-episodes" value="S3: auto-heal-training&lt;br&gt;episodes/*.json&lt;br&gt;(intent)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="120" y="360" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- (2) KVS -->
+        <mxCell id="kvs" value="Kinesis Video Streams&lt;br&gt;auto-heal-rover-camera&lt;br&gt;(side-camera keyframes)" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.kinesis_video_streams;" vertex="1" parent="1">
+          <mxGeometry x="770" y="360" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- (3) robot log -> CloudWatch -->
+        <mxCell id="cloudwatch" value="CloudWatch Logs&lt;br&gt;/auto-heal/robot/&lt;br&gt;gst-webrtc-master" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="360" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- Async verifier Lambda -->
+        <mxCell id="verifier-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF5EC;strokeColor=#ED7100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="490" width="740" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="verifier-label" value="(3) Async dual-verifier — auto-heal-training-verifier Lambda (in Cosmos VPC), S3-triggered on episodes/*.json" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=11;fontStyle=1;fontColor=#ED7100;" vertex="1" parent="1">
+          <mxGeometry x="92" y="496" width="720" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="verifier-lambda" value="Verifier Lambda" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+          <mxGeometry x="120" y="540" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- Claude (authoritative label) -->
+        <mxCell id="claude" value="Claude (Bedrock)&lt;br&gt;&lt;b&gt;authoritative label&lt;/b&gt;&lt;br&gt;verified_outcome:&lt;br&gt;success / failed / partial" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock;" vertex="1" parent="1">
+          <mxGeometry x="330" y="560" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- Cosmos narrative -->
+        <mxCell id="cosmos-verify" value="Cosmos 3 Nano&lt;br&gt;(vLLM on EC2)&lt;br&gt;intent-vs-actual&lt;br&gt;&lt;b&gt;narrative&lt;/b&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="540" y="560" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- (4) verified output -->
+        <mxCell id="s3-verified" value="S3: verified/*.json&lt;br&gt;{verified_outcome,&lt;br&gt;discrepancy, mechanism,&lt;br&gt;narrative}" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="700" y="560" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- (5) human validation -->
+        <mxCell id="human-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEC;strokeColor=#DD344C;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="880" y="490" width="360" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="human-label" value="(5) Human validation — the calibration anchor" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=11;fontStyle=1;fontColor=#DD344C;" vertex="1" parent="1">
+          <mxGeometry x="892" y="496" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="verify-cmd" value="Operator types verify in chat&lt;br&gt;→ sees verdict → correct / wrong / partial" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DD344C;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="905" y="540" width="310" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="human-label2" value="human_feedback + training_label&lt;br&gt;(human is authoritative — wins over camera)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DD344C;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="905" y="605" width="310" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="agreement" value="agreement_metric.py — camera-vs-human trust gate&lt;br&gt;(target ≥90% over ≥20 episodes)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DD344C;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="905" y="665" width="310" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- ============ MLOPS PIPELINE (Phase 1 -> 2) ============ -->
+        <mxCell id="mlops-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FB;strokeColor=#147EBA;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="780" width="1560" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="mlops-label" value="SageMaker Pipeline: auto-heal-cosmos3-training  (defining is free; running is gated — data gate refuses unready data)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#147EBA;" vertex="1" parent="1">
+          <mxGeometry x="92" y="786" width="900" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1" value="① BuildDatasetGate&lt;br&gt;readiness gate;&lt;br&gt;build SFT dataset&lt;br&gt;from verified/*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#147EBA;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="100" y="830" width="180" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="② LoRAFineTuneFromBase&lt;br&gt;(Training, GPU ml.g6e.4xlarge)&lt;br&gt;TAO Cosmos 3 LoRA adapter&lt;br&gt;&lt;b&gt;FROM BASE (base frozen)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#147EBA;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="320" y="830" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="③ GoldenEval&lt;br&gt;run candidate on frozen&lt;br&gt;golden cases;&lt;br&gt;emit eval_report.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#147EBA;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="560" y="830" width="180" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="④ GoldenGate&lt;br&gt;(Condition)&lt;br&gt;passed?&lt;br&gt;fail → nothing served" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="780" y="830" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="⑤ RegisterAdapter&lt;br&gt;Model Registry&lt;br&gt;auto-heal-cosmos3-planner&lt;br&gt;&lt;b&gt;PendingManualApproval&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#147EBA;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="990" y="830" width="190" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Human approval + rollout -->
+        <mxCell id="approval" value="Human reviews &amp; APPROVES&lt;br&gt;in SageMaker Studio" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEC;strokeColor=#DD344C;fontSize=10;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="835" width="170" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="promote" value="promote.py&lt;br&gt;shadow → canary → promote&lt;br&gt;(SSM version pointer;&lt;br&gt;NIM dynamic multi-LoRA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#147EBA;fontSize=10;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="895" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="nim" value="NIM endpoint&lt;br&gt;cosmos3-nano-realtime&lt;br&gt;loads adapter live" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;" vertex="1" parent="1">
+          <mxGeometry x="1470" y="850" width="48" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- ============ EDGES ============ -->
+        <!-- (1) episode log -->
+        <mxCell id="ee1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#3F8624;strokeWidth=2;" edge="1" source="agent" target="s3-episodes" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee1-l" value="(1) EPISODE LOG (intent): goal, plan, per-step tool+args+self-report, t_start/t_end" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#3F8624;" vertex="1" connectable="0" parent="ee1">
+          <mxGeometry x="-0.1" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- (2) side camera -> KVS -->
+        <mxCell id="ee2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8C4FFF;strokeWidth=2;" edge="1" source="verifycam" target="kvs" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee2-l" value="(2) SIDE CAMERA → KVS" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#8C4FFF;" vertex="1" connectable="0" parent="ee2">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- robot log -> CloudWatch -->
+        <mxCell id="ee3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#E7157B;strokeWidth=2;" edge="1" source="robotlog" target="cloudwatch" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee3-l" value="MQTT → IoT rule (device certs)" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#E7157B;" vertex="1" connectable="0" parent="ee3">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- S3 episodes -> verifier (S3 trigger) -->
+        <mxCell id="ee4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#ED7100;strokeWidth=2;" edge="1" source="s3-episodes" target="verifier-lambda" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee4-l" value="S3 trigger" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#ED7100;" vertex="1" connectable="0" parent="ee4">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- KVS -> verifier (keyframes) -->
+        <mxCell id="ee5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8C4FFF;dashed=1;" edge="1" source="kvs" target="verifier-lambda" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee5-l" value="GetImages (keyframes, first+last pinned)" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#8C4FFF;" vertex="1" connectable="0" parent="ee5">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- CloudWatch -> verifier (robot log for window) -->
+        <mxCell id="ee6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#E7157B;dashed=1;" edge="1" source="cloudwatch" target="verifier-lambda" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee6-l" value="robot log for [t_start,t_end]" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#E7157B;" vertex="1" connectable="0" parent="ee6">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- verifier -> Claude -->
+        <mxCell id="ee7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#01A88D;" edge="1" source="verifier-lambda" target="claude" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- verifier -> Cosmos -->
+        <mxCell id="ee8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#01A88D;" edge="1" source="verifier-lambda" target="cosmos-verify" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Claude -> verified -->
+        <mxCell id="ee9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#3F8624;strokeWidth=2;" edge="1" source="claude" target="s3-verified" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee9-l" value="(4) label" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#3F8624;" vertex="1" connectable="0" parent="ee9">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <!-- Cosmos -> verified -->
+        <mxCell id="ee10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#3F8624;" edge="1" source="cosmos-verify" target="s3-verified" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- verified -> human validation -->
+        <mxCell id="ee11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DD344C;strokeWidth=2;" edge="1" source="s3-verified" target="verify-cmd" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee11-l" value="(5) verify" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#DD344C;" vertex="1" connectable="0" parent="ee11">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- verified -> dataset gate (Phase 1) -->
+        <mxCell id="ee12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#147EBA;strokeWidth=2;" edge="1" source="s3-verified" target="p1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee12-l" value="verified/* + human labels → dataset" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#147EBA;" vertex="1" connectable="0" parent="ee12">
+          <mxGeometry x="-0.4" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- pipeline chain -->
+        <mxCell id="ee13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#147EBA;strokeWidth=2;" edge="1" source="p1" target="p2" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#147EBA;strokeWidth=2;" edge="1" source="p2" target="p3" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#147EBA;strokeWidth=2;" edge="1" source="p3" target="p4" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#147EBA;strokeWidth=2;" edge="1" source="p4" target="p5" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee16-l" value="yes" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#147EBA;" vertex="1" connectable="0" parent="ee16">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ee17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DD344C;strokeWidth=2;" edge="1" source="p5" target="approval" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#147EBA;strokeWidth=2;" edge="1" source="approval" target="promote" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#01A88D;strokeWidth=2;" edge="1" source="promote" target="nim" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ee19-l" value="sync adapter → S3 nim-peft/" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#01A88D;" vertex="1" connectable="0" parent="ee19">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

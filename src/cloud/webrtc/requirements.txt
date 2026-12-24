@@ -1,0 +1,8 @@
+# Frame server / WebRTC viewer host (Ubuntu 22.04, Python 3.10, x86_64).
+# Exact pins; update them together after checking for advisories.
+aiortc==1.15.0
+aiohttp==3.14.5
+websockets==16.1.1
+boto3==1.44.18
+numpy==2.2.6
+opencv-python-headless==5.1.0.95

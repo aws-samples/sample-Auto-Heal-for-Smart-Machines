@@ -1,0 +1,11 @@
+bedrock-agentcore==1.30.0
+strands-agents[otel]==1.64.0   # CacheConfig(strategy="auto"), SlidingWindowConversationManager (app.py)
+strands-agents-tools==0.9.0
+mcp==1.30.0                    # mcp 2.x moves the client/server modules this code imports
+boto3==1.44.18
+opensearch-py==3.2.0
+requests-aws4auth==1.4.0
+fastapi==0.165.0
+uvicorn==0.55.0
+Pillow==13.0.0
+aws-opentelemetry-distro==0.22.0

@@ -1,0 +1,23 @@
+[Unit]
+Description=Auto-Heal voice commands ("hey autobot ..." -> agent chat)
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jetson
+Group=jetson
+# PulseAudio (desktop autologin user) owns the USB sound board; reach its socket.
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/jetson/voice/voice_command.py
+Restart=always
+RestartSec=5
+# Keep ASR from starving the control loop / WebRTC encoder.
+CPUQuota=150%
+Nice=5
+StandardOutput=append:/var/log/auto-heal/voice_command.log
+StandardError=append:/var/log/auto-heal/voice_command.log
+
+[Install]
+WantedBy=multi-user.target

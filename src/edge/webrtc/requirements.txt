@@ -1,0 +1,12 @@
+# Robot (Jetson, Ubuntu 22.04 / ROS 2 Humble, Python 3.10, aarch64).
+# Exact pins; numpy stays on 1.x for the ROS cv_bridge ABI. Update the pins together
+# after checking for advisories.
+aiortc==1.15.0
+aiohttp==3.14.5
+websockets==16.1.1
+boto3==1.44.18
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+# gst_webrtc_master.py and backend_config.py (same pins as install-robot.sh)
+paho-mqtt==2.2.0
+PyYAML==6.0.4
