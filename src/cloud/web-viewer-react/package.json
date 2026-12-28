@@ -30,7 +30,7 @@
     "mqtt": "5.16.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-router-dom": "7.18.4",
+    "react-router-dom": "7.18.8",
     "react-use-websocket": "4.13.0",
     "three": "0.180.0",
     "urdf-loader": "0.13.1",
