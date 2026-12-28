@@ -42,7 +42,7 @@ The toolchain is a closed loop of four modules, each described in its own sectio
 | 1. [Simulation and Synthetic Data Generation](#simulation-and-synthetic-data-generation) | A digital twin of the robot in Isaac Sim, synthetic episodes with exact ground-truth labels, and Cosmos Transfer 2.5 to turn one real video into many visual variants | Amazon EC2 GPU instances with NICE DCV, NVIDIA Isaac Sim 5.1, NVIDIA Cosmos Transfer 2.5, MoveIt 2, Amazon S3 |
 | 2. [Fine-Tune the World Action Model](#fine-tune-the-world-action-model) | Turns verified episodes into a training set and LoRA-fine-tunes Cosmos 3 Nano, gated by data readiness, a golden regression set and human approval | Amazon SageMaker AI (Pipelines, Training, Model Registry, Studio), AWS Lambda, Amazon Bedrock |
 | 3. [Test the Model with an Autonomous Mobile Robot](#test-the-model-with-an-autonomous-mobile-robot-amr) | Runs the model on a real robot. The agent plans with Cosmos 3, executes with guardrails, and records every run | Amazon Bedrock AgentCore, Strands Agents, SageMaker AI endpoint (Cosmos 3 NVIDIA NIM), AWS IoT Core and AWS IoT Greengrass, Amazon Kinesis Video Streams, Amazon OpenSearch Serverless, Amazon CloudFront, Amazon Cognito |
-| 4. [Continuous Improvement and Operations of the Physical AI Toolchain](#continuous-improvement-and-operations-of-the-physical-ai-toolchain) | Keeps the toolchain healthy: over-the-air robot releases with automatic rollback, metrics, alarms and tracing, automated investigations, and staged model rollout | Amazon CloudWatch, AWS X-Ray, AWS DevOps Agent, AWS Systems Manager, Amazon S3 |
+| 4. [Continuous Improvement and Operations of the Physical AI Toolchain](#continuous-improvement-and-operations-of-the-physical-ai-toolchain) | Keeps the toolchain healthy: over-the-air robot releases with automatic rollback, metrics, alarms and tracing, automated investigations, and staged model rollout | Amazon CloudWatch, AWS X-Ray, AWS Ops Agent, AWS Systems Manager, Amazon S3 |
 
 All infrastructure is defined with the AWS CDK (`IaC/`) and installed with one script (`deploy.sh`).
 
@@ -165,7 +165,7 @@ aws sts get-caller-identity
    | Use an existing VPC? | Usually no: the installer creates its own network. If yes, give two private subnets (with internet egress) and their zones. The simulation hosts, if you deploy them, use that VPC's public subnets (a route to an internet gateway), or its private subnets with `-c simSubnetType=private` |
    | Deploy the Cosmos 3 GPU endpoint? | Yes for a working agent. You will be asked for the NGC key (input hidden) |
    | Deploy the simulation hosts? | Optional. If yes, you may allow DCV/SSH from one IP range; otherwise you reach them through an SSM tunnel |
-   | DevOps Agent space id | Optional: sends alarm investigations to an AWS DevOps Agent space |
+   | Ops Agent space id | Optional: sends alarm investigations to an AWS Ops Agent space |
 
    It prints a plan and asks for a final confirmation before it creates anything. For an unattended install pass the answers as flags, for example:
 
@@ -2723,7 +2723,7 @@ A Physical AI system keeps changing after it is deployed. The robot software is 
 - **Change the robot safely.** Robot software ships as checksummed, versioned releases that the robot pulls itself. Each release is health-checked and rolled back automatically if a service fails to come up.
 - **Change the model safely.** Adapters move through shadow, canary and promote stages behind SSM Parameter Store pointers, with a one-command rollback (see [Fine-Tune the World Action Model](#fine-tune-the-world-action-model)).
 - **See what is happening.** CloudWatch metrics, logs, about 40 alarms and a dashboard cover the robot, the WebRTC hosts and every cloud component. X-Ray traces follow one operator command end to end, through every Claude and Cosmos call, down to the robot's own execution time.
-- **Investigate automatically.** An alarm can open an AWS DevOps Agent investigation that correlates the metrics and logs of the failing component.
+- **Investigate automatically.** An alarm can open an AWS Ops Agent investigation that correlates the metrics and logs of the failing component.
 - **Feed failures back.** Failed and disputed episodes become hard negatives for training, and they show which situations are worth reproducing in simulation (module 1).
 
 ### Over-the-air robot software releases
@@ -2787,12 +2787,12 @@ once by the robot installer (`src/edge/setup/`); releases update the code they r
 ### Observability and automated investigation
 
 End-to-end monitoring of the robot, the WebRTC **server host**, and cloud
-infrastructure, with automated investigation via AWS DevOps Agent. The stack is
+infrastructure, with automated investigation via AWS Ops Agent. The stack is
 region/account-portable (no hardcoded region/account/instance ids).
 
 #### Architecture
 
-![Observability: robot and host telemetry into CloudWatch, alarms, SNS and DevOps Agent investigations](docs/diagrams/observability.png)
+![Observability: robot and host telemetry into CloudWatch, alarms, SNS and Ops Agent investigations](docs/diagrams/observability.png)
 
 <sub>Editable source: [`docs/diagrams/observability.drawio`](docs/diagrams/observability.drawio)</sub>
 
@@ -2807,24 +2807,24 @@ region/account-portable (no hardcoded region/account/instance ids).
 | **IoT Rules** | Route MQTT metrics to CloudWatch (battery, CPU, memory, disk, temperature). No `metricTimestamp`: CloudWatch stamps each datapoint at ingestion. It used to be `${timestamp()}`, which is milliseconds while the action expects seconds, so every datapoint was rejected ("more than two hours in the future") and these metrics, their dashboard widgets and the robot-offline/battery/disk/memory alarms had no data until 2026-11-01 |
 | **Metric Filters** | Extract ICE/MQTT/error metrics from the robot log stream + the WebRTC-server crash-loop signature |
 | **CloudWatch Alarms** | 40 alarms covering robot connectivity/resources, WebRTC + coturn hosts, and every EdgeFullDeployStage component (Lambdas, API Gateway WebSocket, SageMaker, DynamoDB) |
-| **DevOps Agent Lambda** | On a CloudWatch alarm, files an INVESTIGATION backlog task via `devops-agent:CreateBacklogTask` against the agent space given with `--devops-agent-space`. No external webhook, no Secrets Manager secret. Agent-space id + region come from Lambda env vars |
+| **Ops Agent Lambda** | On a CloudWatch alarm, files an INVESTIGATION backlog task via `devops-agent:CreateBacklogTask` against the agent space given with `--devops-agent-space`. No external webhook, no Secrets Manager secret. Agent-space id + region come from Lambda env vars |
 | **CloudWatch Dashboard** | `AutoHeal-Observability-<region>` — single pane of glass for robot + WebRTC/coturn hosts + the cloud request path (Lambdas, agent transport, inference) |
 
 #### Alarms
 
 | Alarm | Condition | Triggers |
 |---|---|---|
-| `auto-heal-ice-connection-failed` | ≥2 ICE failures in 5 min | DevOps Agent investigation |
-| `auto-heal-webrtc-stream-down` | No ICE success for 10 min | DevOps Agent investigation |
-| `auto-heal-mqtt-connection-failed` | Any MQTT connection failure | DevOps Agent investigation |
-| `auto-heal-high-error-rate` | ≥10 errors in 5 min | DevOps Agent investigation |
-| `auto-heal-robot-offline` | No CPU metric for 10 min | DevOps Agent investigation |
-| `auto-heal-disk-space-critical` | Robot disk >90% | DevOps Agent investigation |
-| `auto-heal-memory-critical` | Memory >85% | DevOps Agent investigation |
-| `auto-heal-battery-low` | Battery <11V | DevOps Agent investigation |
-| `auto-heal-webrtc-server-viewer-crash-loop` | ≥3 crash-loop / "No space left on device" log events in 5 min (log group `/auto-heal/webrtc-server`) | SNS + DevOps Agent investigation |
-| `auto-heal-webrtc-server-disk-critical` | WebRTC-server disk `/` used ≥85% for 2 periods (`AutoHeal/WebRTCServer`, dimensions `path=/`, `InstanceId`, `device` (default `nvme0n1p1`, `-c webrtcServerDiskDevice`), `fstype` (default `ext4`, `-c webrtcServerDiskFstype`) — the exact set the CloudWatch agent publishes; created only with `-c webrtcServerInstanceId`, otherwise the dashboard uses a `SEARCH`) | SNS + DevOps Agent investigation |
-| `auto-heal-webrtc-server-status-check-failed` | EC2 `StatusCheckFailed` ≥1 for the WebRTC-server instance (only created when `-c webrtcServerInstanceId=<i-...>` is passed) | SNS + DevOps Agent investigation |
+| `auto-heal-ice-connection-failed` | ≥2 ICE failures in 5 min | Ops Agent investigation |
+| `auto-heal-webrtc-stream-down` | No ICE success for 10 min | Ops Agent investigation |
+| `auto-heal-mqtt-connection-failed` | Any MQTT connection failure | Ops Agent investigation |
+| `auto-heal-high-error-rate` | ≥10 errors in 5 min | Ops Agent investigation |
+| `auto-heal-robot-offline` | No CPU metric for 10 min | Ops Agent investigation |
+| `auto-heal-disk-space-critical` | Robot disk >90% | Ops Agent investigation |
+| `auto-heal-memory-critical` | Memory >85% | Ops Agent investigation |
+| `auto-heal-battery-low` | Battery <11V | Ops Agent investigation |
+| `auto-heal-webrtc-server-viewer-crash-loop` | ≥3 crash-loop / "No space left on device" log events in 5 min (log group `/auto-heal/webrtc-server`) | SNS + Ops Agent investigation |
+| `auto-heal-webrtc-server-disk-critical` | WebRTC-server disk `/` used ≥85% for 2 periods (`AutoHeal/WebRTCServer`, dimensions `path=/`, `InstanceId`, `device` (default `nvme0n1p1`, `-c webrtcServerDiskDevice`), `fstype` (default `ext4`, `-c webrtcServerDiskFstype`) — the exact set the CloudWatch agent publishes; created only with `-c webrtcServerInstanceId`, otherwise the dashboard uses a `SEARCH`) | SNS + Ops Agent investigation |
+| `auto-heal-webrtc-server-status-check-failed` | EC2 `StatusCheckFailed` ≥1 for the WebRTC-server instance (only created when `-c webrtcServerInstanceId=<i-...>` is passed) | SNS + Ops Agent investigation |
 
 The three `auto-heal-webrtc-server-*` alarms close the coverage gap that let a
 `/var/log/syslog` disk-fill incident (a viewer crash-loop + rsyslog write-error
@@ -2837,7 +2837,7 @@ Beyond the robot + host alarms above, the stack now monitors **every component
 of `EdgeFullDeployStage`** (Network, SharedStorage, Kvs, Greengrass, IotRule,
 StatusBus, KnowledgeBase, Viewer, Webrtc, Detect, Agentic) by alarming on the
 live AWS-service metrics those stacks emit. Every alarm routes to **both** the
-SNS topic and the DevOps Agent Lambda, like the existing alarms. All resource
+SNS topic and the Ops Agent Lambda, like the existing alarms. All resource
 names/ids are optional props with the live defaults, and each alarm is gated —
 a missing id/name skips only that alarm and never breaks synth. New categories:
 
@@ -2946,10 +2946,10 @@ The WebRTC server host has its own log-flood guardrail (rsyslog rate-limit +
 200MB logrotate size cap + hourly cron) in `webrtc-server-userdata.sh`
 (section "5. Log-flood guardrail").
 
-#### DevOps Agent Integration
+#### Ops Agent Integration
 
 When any alarm fires, the `auto-heal-devops-agent-webhook` Lambda files an
-**INVESTIGATION backlog task** against your AWS DevOps Agent agent space
+**INVESTIGATION backlog task** against your AWS Ops Agent agent space
 (`--devops-agent-space`) via `devops-agent:CreateBacklogTask`. The task carries:
 
 1. The alarm name, state reason, account, region, and relevant log group in the
@@ -2957,7 +2957,7 @@ When any alarm fires, the `auto-heal-devops-agent-webhook` Lambda files an
 2. A CloudWatch deep link to the alarm as a `reference`
 3. `priority=HIGH`, `taskType=INVESTIGATION`
 
-The DevOps Agent then correlates metrics/logs for the affected component and
+The Ops Agent then correlates metrics/logs for the affected component and
 recommends remediation. The agent-space id and its region are passed to the
 Lambda as the `DEVOPS_AGENT_SPACE_ID` / `DEVOPS_AGENT_REGION` environment
 variables (set in CDK) — never hardcoded in the Lambda. The Lambda runs in the
@@ -2974,7 +2974,7 @@ is passed; otherwise alarms notify the SNS topic `auto-heal-robot-alarms` only.
 | No robot logs in CloudWatch | On the robot: `sudo systemctl status ggl.com.autoheal.LogForwarder.service` and `journalctl -u ggl.com.autoheal.LogForwarder.service \| grep log_forwarder` (expect `MQTT connected (<active-region endpoint>)`); in the active Region confirm the IoT rule `auto_heal_logs_to_cloudwatch` exists and is enabled. The forwarder starts at the end of the file, so a stream appears only after the master writes a new line |
 | No WebRTC-server logs/metrics | On the host: `sudo systemctl status amazon-cloudwatch-agent`; confirm the instance role has `CloudWatchAgentServerPolicy` and `/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json` exists |
 | SSM agent offline | Check: `sudo systemctl status amazon-ssm-agent` — verify internet connectivity |
-| DevOps Agent not investigating | Check Lambda logs: `/aws/lambda/auto-heal-devops-agent-webhook`; verify `create_backlog_task` succeeded and the role has `devops-agent:CreateBacklogTask` |
+| Ops Agent not investigating | Check Lambda logs: `/aws/lambda/auto-heal-devops-agent-webhook`; verify `create_backlog_task` succeeded and the role has `devops-agent:CreateBacklogTask` |
 | Dashboard shows "No data" | Set time range to Last 15 minutes — metrics may have just started |
 | Robot disk full again | Check `sudo du -xh --max-depth=1 /var/log \| sort -rh`; confirm `logrotate` is installed and `logrotate.timer` active; `sudo journalctl --vacuum-size=200M && docker system prune -f` |
 
@@ -2982,7 +2982,7 @@ is passed; otherwise alarms notify the SNS topic `auto-heal-robot-alarms` only.
 
 | Stack | Resources |
 |---|---|
-| `ObservabilityStack` | SSM role, CloudWatch log groups (`/auto-heal/robot/gst-webrtc-master`, `/auto-heal/webrtc-server`) + metric filters, IoT Rules (battery/system→CW), SNS topic, Lambda (DevOps Agent `create-backlog-task`), CloudWatch Alarms (40 — robot + WebRTC/coturn hosts + EdgeFullDeployStage Lambdas/API-GW-WS/SageMaker/DynamoDB), Dashboard `AutoHeal-Observability-<region>`. Region/account-portable; takes `webrtcServerInstanceId`, `coturnInstanceId`, `agentWsApiId`, `cosmos3EndpointName`, `devopsAgentSpaceId`, `devopsAgentRegion` props. X-Ray active tracing is enabled on `auto-heal-agent-ws-handler` (AgenticStack) and `auto-heal-detect-object` (DetectStack) in their own stacks |
+| `ObservabilityStack` | SSM role, CloudWatch log groups (`/auto-heal/robot/gst-webrtc-master`, `/auto-heal/webrtc-server`) + metric filters, IoT Rules (battery/system→CW), SNS topic, Lambda (Ops Agent `create-backlog-task`), CloudWatch Alarms (40 — robot + WebRTC/coturn hosts + EdgeFullDeployStage Lambdas/API-GW-WS/SageMaker/DynamoDB), Dashboard `AutoHeal-Observability-<region>`. Region/account-portable; takes `webrtcServerInstanceId`, `coturnInstanceId`, `agentWsApiId`, `cosmos3EndpointName`, `devopsAgentSpaceId`, `devopsAgentRegion` props. X-Ray active tracing is enabled on `auto-heal-agent-ws-handler` (AgenticStack) and `auto-heal-detect-object` (DetectStack) in their own stacks |
 
 ### Token efficiency and cost optimization
 
